@@ -495,16 +495,44 @@ function render(){
     '<button class="t" data-act="settings">'+I.gear+'설정</button></div>';
   const q=$('#q'); if(q) q.oninput=()=>{ S.q=q.value.trim(); $('#clist').innerHTML=clientRows(); };
   function tab(k,ic,l){ return '<button class="t'+(S.tab===k?' on':'')+'" data-act="tab" data-v="'+k+'">'+ic+l+'</button>'; }
+  syncNav();
 }
+
+/* ---------- 휴대폰 뒤로가기 버튼 ----------
+   첫 화면(오늘)이 아닐 때 기록을 하나 쌓아 두고, 뒤로가기를 누르면
+   앱을 닫는 대신 열린 창 닫기 → 이용자 상세 닫기 → '오늘' 화면 순서로 돌아갑니다. */
+let NAV_ARMED=false, NAV_IGNORE=false, NAV_T=null;
+function atRoot(){ return !$('#layer').children.length && !S.detail && S.tab==='today'; }
+function syncNav(){
+  clearTimeout(NAV_T);
+  NAV_T=setTimeout(()=>{
+    const root=atRoot();
+    if(!root && !NAV_ARMED){ history.pushState({ildol:1},''); NAV_ARMED=true; }
+    else if(root && NAV_ARMED){ NAV_ARMED=false; NAV_IGNORE=true; history.back(); }
+  },0);
+}
+window.addEventListener('popstate',()=>{
+  if(NAV_IGNORE){ NAV_IGNORE=false; return; }
+  NAV_ARMED=false;
+  if($('#loginm')) return;
+  const top=$('#layer').lastElementChild;
+  if(top){
+    if((top.id==='recm'||top.id==='cfm') && !confirm('작성 중인 내용이 저장되지 않아요. 닫을까요?')){ syncNav(); return; }
+    closeModal();
+  } else if(S.detail){ S.detail=null; render(); }
+  else if(S.tab!=='today'){ S.tab='today'; render(); window.scrollTo(0,0); }
+  syncNav();
+});
 
 /* ---------- 겹쳐 뜨는 화면 ---------- */
 function openModal(html, id){
   const el=document.createElement('div'); el.className='modal'; if(id) el.id=id; el.innerHTML=html;
-  $('#layer').appendChild(el); document.body.style.overflow='hidden'; return el;
+  $('#layer').appendChild(el); document.body.style.overflow='hidden'; syncNav(); return el;
 }
 function closeModal(){
   const l=$('#layer'); if(l.lastElementChild) l.lastElementChild.remove();
   if(!l.children.length) document.body.style.overflow='';
+  syncNav();
 }
 function mhead(title, icon){ return '<div class="mhead"><button class="iconbtn" data-act="close" aria-label="닫기">'+(icon||I.x)+'</button><h1>'+title+'</h1><span class="sp"></span></div>'; }
 function segHTML(f,opts,val,act,emo){
@@ -657,7 +685,7 @@ function openClientForm(id){
     inp('copay','월 본인부담금(원)','11400','number')+
     '<div class="q"><div class="lb">상태</div>'+segHTML('status',['이용중','종료'],CF.status,'cseg')+'</div>'+
     '<div class="q"><label for="cf_memo">메모</label><textarea class="inp" id="cf_memo" data-k="memo">'+h(CF.memo)+'</textarea></div>'+
-  '</div><div class="mfoot"><div class="in"><button class="btn pri block" data-act="saveclient" id="saveC">저장하기</button></div></div>');
+  '</div><div class="mfoot"><div class="in"><button class="btn pri block" data-act="saveclient" id="saveC">저장하기</button></div></div>', 'cfm');
 }
 async function saveClient(){
   $$('[data-k]').forEach(el=>{ CF[el.dataset.k]=el.value.trim(); });
