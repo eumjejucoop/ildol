@@ -177,18 +177,33 @@ textarea.inp{height:auto;min-height:110px;padding:12px 14px;resize:vertical;line
 .paper .sg{width:84px;height:40px;text-align:center}
 .paper .sg img{max-width:80px;max-height:36px}
 .paper .hd td{border:0;padding:2px 0}
+.paper{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper .c{text-align:center}
+.paper .rt{table-layout:fixed;margin-top:8px}
+.paper .rt th{white-space:normal;padding:4px 2px}
+.paper .rt .chk{padding:4px 12px}
+.paper .rt .chk span{display:inline-block;margin-right:22px}
+.paper .rt .diag{background:linear-gradient(to top right,#F2F2F2 calc(50% - .6px),#444 calc(50% - .6px),#444 calc(50% + .6px),#F2F2F2 calc(50% + .6px))}
+.paper .rt .menu{height:44px}
+.paper .rt .memo{height:48px}
+.paper .rt .sg{width:auto;height:48px;padding:2px}
+.paper .rt .sg small{display:block;font-size:10px;color:#555;line-height:1.1}
+.paper .rt tbody{break-inside:avoid}
 
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#1E2621;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;box-shadow:0 6px 20px #0003}
 .loading{display:grid;place-items:center;height:70vh;color:var(--muted)}
 
 @media print{
-  body *{visibility:hidden}
-  #print, #print *{visibility:visible}
-  #print{position:absolute;left:0;top:0;width:100%;overflow:visible;background:#fff}
-  #print .mhead,#print .noprint{display:none}
+  @page{size:A4 portrait;margin:12mm}
+  html,body{background:#fff;overflow:visible!important}
+  .app,.tabs,.toast,.modal.login,#layer>*:not(#print){display:none}
+  #print{position:static;overflow:visible;background:#fff;animation:none}
+  #print .mhead,#print .noprint{display:none!important}
   #print .mbody{padding:0;max-width:none}
   .paperwrap{overflow:visible;border:0}
   .paper{padding:0;font-size:11px;min-width:0}
+  .paper .rt.p2{break-before:page;margin-top:0}
+  .paper .end{break-inside:avoid}
 }
 </style>
 </head>
@@ -197,6 +212,7 @@ textarea.inp{height:auto;min-height:110px;padding:12px 14px;resize:vertical;line
 <nav class="tabs" id="tabs"></nav>
 <div id="layer"></div>
 
+<script src="menu.js"></script>
 <script>
 /* =========================================================
    기본 설정
@@ -544,7 +560,7 @@ function segHTML(f,opts,val,act,emo){
    기록하기 (배달·통화·상담)
    ========================================================= */
 const QUICK = {
-  '배달':['맛있다고 하심','양이 적다고 하심','간이 짜다고 하심','부드러운 음식 요청','반찬통 회수','부재중 – 문 앞에 둠'],
+  '배달':['부재중-문고리에 걸어둠','가방회수','맛있다고 하심','양이 적다고 하심','간이 짜다고 하심','부드러운 음식 요청','반찬통 회수','부재중 – 문 앞에 둠'],
   '통화':['도시락 잘 받으심','맛·양 괜찮다고 하심','건강 변화 없음','다음 배달 일정 안내'],
   '방문상담':['건강상태 확인','식사 섭취 확인','불편사항 없음','보호자와 상담'],
   '영양상담':['식단 만족','체중 변화 없음','저염식 안내','단백질 섭취 안내','수분 섭취 안내']
@@ -706,6 +722,21 @@ async function saveClient(){
 /* =========================================================
    제공기록지 (월별, 인쇄용)
    ========================================================= */
+function menuOf(date){ return (typeof MENU!=='undefined' && MENU[date]) || null; }
+// 제공기록지 한 회차: 식사 형태 / 반찬 / 간식 / 비고 / 서명 (r이 없으면 빈 칸)
+function roundHTML(n, r){
+  const mn=r?menuOf(r.date):null, meal=r?(r.mealType||'일반식'):'', d=r?pd(r.date):null;
+  const chk=[['일반식','일반식'],['치료식','치료식'],['저작·연하식','저작 및 연하 도움식']]
+    .map(x=>'<span>'+(meal===x[0]?'■':'□')+' '+x[1]+'</span>').join('');
+  const note=r?[r.condition?'안부: '+r.condition:'', r.ate?'지난식사: '+r.ate:'', r.memo].filter(Boolean).join(' / '):'';
+  return '<tbody><tr><td class="c" rowspan="4">'+n+'회차<br>'+
+      (r?'('+(d.getMonth()+1)+' / '+d.getDate()+')<br>('+h(r.time)+')':'(&emsp;/&emsp;)<br>(&emsp;:&emsp;)')+'</td>'+
+    '<td class="c" rowspan="4">'+(r?h(r.mode||''):'')+'</td><th rowspan="3">식사<br>지원<br>(식단)</th><td class="chk" colspan="3">'+chk+'</td></tr>'+
+    '<tr><th class="diag"></th><th>3식</th><th>이외 (간식 등)</th></tr>'+
+    '<tr><th>반찬</th><td class="menu">'+(mn?h(mn.dishes.join(', ')):'')+'</td><td class="menu c">'+(mn?h(mn.snack):'')+'</td></tr>'+
+    '<tr><th colspan="2">비 고</th><td class="memo">'+h(note)+'</td>'+
+    '<td class="sg"><small>이용자 서명</small><span'+(r?' id="sg_'+r.id+'"':'')+'>'+(r?(r.sign?'…':(r.mode==='비대면'?'비대면':'')):'')+'</span></td></tr></tbody>';
+}
 function openPaper(cid, ym){
   const c=cById(cid); if(!c) return;
   const [y,m]=ym.split('-').map(Number);
@@ -713,27 +744,24 @@ function openPaper(cid, ym){
   const others=S.records.filter(r=>r.clientId===cid&&r.type!=='배달'&&r.date.startsWith(ym)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const staff=[...new Set(dl.concat(others).map(r=>r.staff).filter(Boolean))].join(', ');
   const rows=Math.max(GOAL, dl.length);
+  const head='<colgroup><col style="width:12%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col><col style="width:16%"></colgroup>'+
+    '<tbody><tr><th>제공횟수<br>(월/일)<br>(배달시간)</th><th>제공<br>형태</th><th colspan="4">서비스 내용 및 식단</th></tr></tbody>';
   let t='<div class="paper"><h3>식사·영양 관리 서비스 제공기록지 ('+m+'월)</h3>'+
-    '<table class="hd"><tr><td>제공기관명: '+ORG+'</td><td style="text-align:right">서비스 유형: '+h(c.service||'')+'</td></tr>'+
-    '<tr><td colspan="2">기간: '+y+'. '+m+'. 1. ~ '+y+'. '+m+'. '+new Date(y,m,0).getDate()+'.</td></tr></table>'+
-    '<table style="margin-top:6px"><tr><th>이용자 성명</th><td>'+h(c.name)+'</td><th>생년월일</th><td>'+h(c.birth||'')+'</td><th>제공인력</th><td>'+h(staff)+'</td></tr></table>'+
-    '<table style="margin-top:8px"><tr><th>회차</th><th>월/일<br>(배달시간)</th><th>제공형태</th><th>식단</th><th>비고</th><th>이용자 서명</th></tr>';
+    '<table class="hd"><tr><td>제공기관명: '+ORG+'</td><td>서비스 유형: '+h(c.service||'')+'</td>'+
+    '<td style="text-align:right">'+y+'. '+m+'. 1. ~ '+y+'. '+m+'. '+new Date(y,m,0).getDate()+'.</td></tr></table>'+
+    '<table style="margin-top:6px"><tr><th>이용자 성명</th><td>'+h(c.name)+'</td><th>생년월일</th><td>'+h(c.birth||'')+'</td><th>제공인력 성명</th><td>'+h(staff)+'</td></tr></table>'+
+    '<table class="rt">'+head;
   for(let i=0;i<rows;i++){
-    const r=dl[i];
-    t+= r ? '<tr><td style="text-align:center">'+(i+1)+'회차</td><td style="text-align:center">'+fmtD(r.date)+'<br>('+h(r.time)+')</td>'+
-            '<td style="text-align:center">식사지원<br>'+h(r.mode||'')+'</td><td style="text-align:center">'+h(r.mealType||'일반식')+'</td>'+
-            '<td>'+h([r.condition?'안부: '+r.condition:'', r.ate?'지난식사: '+r.ate:'', r.memo].filter(Boolean).join(' / '))+'</td>'+
-            '<td class="sg" id="sg_'+r.id+'">'+(r.sign?'…':(r.mode==='비대면'?'비대면':''))+'</td></tr>'
-          : '<tr><td style="text-align:center">'+(i+1)+'회차</td><td style="height:40px"></td><td></td><td></td><td></td><td class="sg"></td></tr>';
-  }
-  t+='</table>';
+    if(i===4) t+='</table><table class="rt p2">'+head; // 첨부 서식처럼 한 장에 4회차씩
+    t+=roundHTML(i+1, dl[i]);
+  }  t+='</table>';
   if(others.length){
     t+='<table style="margin-top:8px"><tr><th colspan="4">'+(c.service==='영양관리'?'영양관리 (대면 월 1회, 비대면 주 1~3회)':'상담·통화 기록')+'</th></tr>'+
        '<tr><th>날짜</th><th>구분</th><th>내용</th><th>작성자</th></tr>'+
        others.map(r=>'<tr><td style="text-align:center;white-space:nowrap">'+fmtD(r.date)+' '+h(r.time)+'</td><td style="text-align:center">'+h(r.type)+'<br>'+h(r.mode||'')+'</td><td>'+h(r.memo)+'</td><td style="text-align:center">'+h(r.staff||'')+'</td></tr>').join('')+'</table>';
   }
-  t+='<table style="margin-top:8px"><tr><th style="width:110px">비고(종합의견)</th><td style="height:50px"></td></tr></table>'+
-     '<table style="margin-top:8px"><tr><th>이용자</th><td>'+h(c.name)+' (서명)</td><th>제공인력</th><td>'+h(staff)+' (서명)</td></tr></table></div>';
+  t+='<table class="end" style="margin-top:8px;table-layout:fixed"><tr><th>비 고 (종합의견)</th><th style="width:17%">이용자(서명)</th><th style="width:17%">제공인력(서명)</th></tr>'+
+     '<tr><td style="height:60px"></td><td class="c" style="vertical-align:top">'+h(c.name)+'</td><td class="c" style="vertical-align:top">'+h(staff)+'</td></tr></table></div>';
   openModal(mhead(h(c.name)+' · '+m+'월 제공기록지')+'<div class="mbody">'+
     '<div class="noprint" style="display:flex;gap:10px;margin:14px 0"><button class="btn soft" style="flex:1" data-act="pmon" data-id="'+cid+'" data-ym="'+ym+'" data-d="-1">‹ 이전 달</button>'+
     '<button class="btn soft" style="flex:1" data-act="pmon" data-id="'+cid+'" data-ym="'+ym+'" data-d="1">다음 달 ›</button></div>'+

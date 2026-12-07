@@ -1,6 +1,6 @@
 // 앱 화면만 휴대폰에 저장해 두어 빨리 열리게 합니다. 이용자·기록 데이터는 저장하지 않습니다.
-const CACHE = 'ildol-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'ildol-v2';
+const SHELL = ['./', './index.html', './menu.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
