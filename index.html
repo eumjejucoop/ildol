@@ -143,6 +143,21 @@ textarea.inp{height:auto;min-height:110px;padding:12px 14px;resize:vertical;line
 .signimg{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px;display:flex;align-items:center;gap:10px}
 .signimg img{height:70px;max-width:60%;object-fit:contain}
 
+/* 배달 사진 */
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photos:empty{display:none}
+.photos .ph1{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#ECEBE5;border:1.5px solid var(--line);display:grid;place-items:center;font-size:14px;color:var(--muted)}
+.photos .ph1 img{width:100%;height:100%;object-fit:cover;display:block}
+.photos .ph1 .del{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center}
+.photos .ph1 .del span{width:28px;height:28px;border-radius:99px;background:#000000a6;color:#fff;display:grid;place-items:center}
+.photos .ph1 .del svg{width:16px;height:16px}
+.photos + .btns{margin-top:10px}
+.photos:empty + .btns{margin-top:0}
+#photov{background:#111}
+#photov .mhead{background:#111;border-color:#333;color:#fff}
+#photov .mhead .iconbtn{color:#fff}
+#photov img{display:block;width:100%;height:calc(100vh - 90px);object-fit:contain}
+
 /* 이용자 선택 */
 .pick{width:100%;text-align:left;display:flex;align-items:center;gap:10px}
 
@@ -169,40 +184,42 @@ textarea.inp{height:auto;min-height:110px;padding:12px 14px;resize:vertical;line
 
 /* 제공기록지 */
 .paperwrap{overflow-x:auto;border-radius:12px;background:#fff;border:1px solid var(--line)}
-.paper{background:#fff;color:#000;padding:18px;font-size:13px;line-height:1.4;min-width:620px}
-.paper h3{text-align:center;margin:0 0 12px;font-size:18px}
-.paper table{width:100%;border-collapse:collapse}
-.paper th,.paper td{border:1px solid #444;padding:5px 6px;vertical-align:middle}
+/* 크기는 모두 em: fitPaper()가 장(.pg)마다 글자 크기를 정하면 칸 높이·여백도 함께 맞춰짐 */
+.paper{background:#fff;color:#000;padding:18px;width:calc(190mm + 36px);box-sizing:border-box;line-height:1.4;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper .pg{width:190mm;box-sizing:border-box;padding:1px;font-size:12px}
+.paper .pg+.pg{margin-top:28px}
+.paper h3{text-align:center;margin:0 0 .6em;font-size:1.5em}
+.paper table{width:100%;border-collapse:collapse;font-size:1em}
+.paper th,.paper td{border:1px solid #444;padding:.35em .5em;vertical-align:middle;overflow-wrap:anywhere}
 .paper th{background:#F2F2F2;font-weight:700;white-space:nowrap}
-.paper .sg{width:84px;height:40px;text-align:center}
-.paper .sg img{max-width:80px;max-height:36px}
-.paper .hd td{border:0;padding:2px 0}
-.paper{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper .hd td{border:0;padding:.15em 0}
 .paper .c{text-align:center}
-.paper .rt{table-layout:fixed;margin-top:8px}
-.paper .rt th{white-space:normal;padding:4px 2px}
-.paper .rt .chk{padding:4px 12px}
-.paper .rt .chk span{display:inline-block;margin-right:22px}
+.paper .gap{margin-top:.7em}
+.paper .rt{table-layout:fixed}
+.paper .rt th{white-space:normal;padding:.3em .15em}
+.paper .rt .chk{padding:.3em 1em}
+.paper .rt .chk span{display:inline-block;margin-right:1.8em}
 .paper .rt .diag{background:linear-gradient(to top right,#F2F2F2 calc(50% - .6px),#444 calc(50% - .6px),#444 calc(50% + .6px),#F2F2F2 calc(50% + .6px))}
-.paper .rt .menu{height:44px}
-.paper .rt .memo{height:48px}
-.paper .rt .sg{width:auto;height:48px;padding:2px}
-.paper .rt tbody{break-inside:avoid}
-
+.paper .rt .menu{height:3.7em}
+.paper .rt .memo{height:4.2em}
+.paper .rt .sg{height:4.2em;padding:2px;text-align:center}
+.paper .rt .sg img{max-width:7em;max-height:3.4em;vertical-align:middle}
+.paper .rt tbody,.paper tr{break-inside:avoid}
+.paper .end{table-layout:fixed;break-inside:avoid}
+.paper .end td{height:5em}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#1E2621;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;box-shadow:0 6px 20px #0003}
 .loading{display:grid;place-items:center;height:70vh;color:var(--muted)}
 
 @media print{
-  @page{size:A4 portrait;margin:12mm}
+  @page{size:A4 portrait;margin:10mm}
   html,body{background:#fff;overflow:visible!important}
   .app,.tabs,.toast,.modal.login,#layer>*:not(#print){display:none}
   #print{position:static;overflow:visible;background:#fff;animation:none}
   #print .mhead,#print .noprint{display:none!important}
   #print .mbody{padding:0;max-width:none}
   .paperwrap{overflow:visible;border:0}
-  .paper{padding:0;font-size:11px;min-width:0}
-  .paper .rt.p2{break-before:page;margin-top:0}
-  .paper .end{break-inside:avoid}
+  .paper{padding:0;width:190mm;margin:0 auto}
+  .paper .pg+.pg{break-before:page;margin-top:0}
 }
 </style>
 </head>
@@ -265,6 +282,7 @@ const I = {
   x:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   pen:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>',
   search:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  cam:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>',
   check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
 };
 
@@ -298,15 +316,19 @@ const Store = DEMO ? {
   async saveClient(c){ const d=dget(); if(!c.id){c.id=uid();c.createdAt=nowStr();} c.updatedAt=nowStr(); up(d.clients,c); dset(d); return c; },
   async saveRecord(r){ const d=dget(); if(!r.id){r.id=uid();r.createdAt=nowStr();} r.updatedAt=nowStr();
     if(r.sign==='Y'){ const old=d.records.find(x=>x.id===r.id); r.sign= old?old.sign:''; }
+    d.photos=d.photos||{}; const ids=(r.photos||'').split(',').filter(Boolean);
+    (r.newPhotos||[]).forEach(x=>{ const id='p'+uid(); d.photos[id]=x; ids.push(id); }); r.photos=ids.join(','); delete r.newPhotos;
     up(d.records,r); dset(d); return strip(r); },
   async deleteRecord(id){ const d=dget(); d.records=d.records.filter(x=>x.id!==id); dset(d); return true; },
-  async getSigns(ids){ const d=dget(), m={}; d.records.forEach(r=>{ if(ids.includes(r.id)&&r.sign) m[r.id]=r.sign; }); return m; }
+  async getSigns(ids){ const d=dget(), m={}; d.records.forEach(r=>{ if(ids.includes(r.id)&&r.sign) m[r.id]=r.sign; }); return m; },
+  async getPhotos(id){ const d=dget(), r=d.records.find(x=>x.id===id); return ((r&&r.photos)||'').split(',').filter(Boolean).map(p=>({id:p,data:(d.photos||{})[p]||''})); }
 } : {
   load:()=>api('bootstrap'),
   saveClient:c=>api('saveClient',{data:c}),
   saveRecord:r=>api('saveRecord',{data:r}),
   deleteRecord:id=>api('deleteRecord',{id:id}),
-  getSigns:ids=>api('getSigns',{ids:ids})
+  getSigns:ids=>api('getSigns',{ids:ids}),
+  getPhotos:id=>api('getPhotos',{id:id})
 };
 
 function seed(){
@@ -374,7 +396,7 @@ function vToday(){
          '<span class="tag gray">'+h(c.mealType||'일반식')+'</span><span class="right meta" style="margin:0">이번 달 '+n+'/'+GOAL+'</span></div>'+
          (w?'<div class="caution">⚠ '+h(w)+'</div>':'')+
          (c.delivery?'<div class="note">📍 '+h(c.delivery)+'</div>':'')+
-         (r?'<div class="donebar">'+I.check+' '+r.time+' 배달 기록 완료<button data-act="editrec" data-id="'+r.id+'">수정</button></div>'
+         (r?'<div class="donebar">'+I.check+' '+r.time+' 배달 기록 완료'+(r.photos?' 📷':'')+'<button data-act="editrec" data-id="'+r.id+'">수정</button></div>'
            :'<button class="btn pri block" data-act="rec" data-cid="'+c.id+'" data-type="배달">배달 기록하기</button>')+
          '</div>';
     });
@@ -466,7 +488,7 @@ function tlItem(r,noName){
   return '<button class="tli" data-act="editrec" data-id="'+r.id+'"><div class="h"><b>'+fmtD(r.date)+' '+h(r.time)+'</b>'+
     (noName?'':'<b>'+h(r.clientName)+'</b>')+'<span class="tag'+(r.type==='배달'?'':' nut')+'">'+h(r.type)+rd+'</span>'+
     (r.mode?'<span>'+h(r.mode)+'</span>':'')+(r.condition?'<span>'+(CEMO[r.condition]||'')+'</span>':'')+
-    (r.sign?'<span>✍️</span>':'')+'<span class="right">'+h(r.staff||'')+'</span></div>'+
+    (r.sign?'<span>✍️</span>':'')+(r.photos?'<span>📷</span>':'')+'<span class="right">'+h(r.staff||'')+'</span></div>'+
     (r.memo||r.ate?'<div class="m">'+h([r.ate&&r.type==='배달'?'지난 식사: '+r.ate:'', r.memo].filter(Boolean).join(' · '))+'</div>':'')+'</button>';
 }
 
@@ -609,6 +631,10 @@ function recordHTML(){
     '<div class="q k-deliver"><div class="lb">식단 만족도</div>'+segHTML('satisfy',['만족','보통','불만'],F.satisfy,'seg',{'만족':'😊','보통':'😐','불만':'🙁'})+'</div>'+
     '<div class="q"><label for="fMemo">메모 <span style="font-weight:500">(말로 입력하려면 키보드의 🎤)</span></label>'+
       '<textarea class="inp" id="fMemo" placeholder="특이사항, 요청사항 등">'+h(F.memo)+'</textarea><div class="qchips" id="qchips"></div></div>'+
+    '<div class="q k-deliver"><div class="lb">배달 사진 <span style="font-weight:500">(부재 시 문 앞 증빙, 3장까지)</span></div>'+
+      '<div class="photos" id="photos"></div>'+
+      '<div class="btns" id="photoBtns"><button type="button" class="btn soft" data-act="shoot">'+I.cam+' 사진 찍기</button><button type="button" class="btn line" data-act="album">앨범에서 선택</button></div>'+
+      '<input type="file" id="fCam" accept="image/*" capture="environment" hidden><input type="file" id="fAlbum" accept="image/*" multiple hidden></div>'+
     '<div class="q k-deliver"><div class="lb">이용자 서명</div><div id="signBox"></div>'+
       '<div class="hint">제공기록지의 이용자 서명란에 들어갑니다</div></div>'+
     (F.id?'<div class="q"><button class="btn danger block" data-act="delrec">이 기록 삭제</button></div>':'')+
@@ -621,6 +647,7 @@ function setupRecord(){
   css.textContent='#rform:not([data-kind="배달"]) .k-deliver{display:none}';
   quickChips();
   signBox();
+  setupPhotos();
   $('#fDate').onchange=$('#fTime').onchange=()=>{ F.date=$('#fDate').value||F.date; F.time=$('#fTime').value||F.time; $('#whenTxt').textContent=fmtLong(F.date)+' '+F.time; };
 }
 function quickChips(){
@@ -654,17 +681,69 @@ function makePad(cv){
   return p;
 }
 
+/* ---------- 배달 사진 ----------
+   F.photos: 이미 저장된 사진 번호(쉼표), F.newPhotos: 이번에 추가한 사진(저장할 때 함께 올라감) */
+const MAX_PHOTOS=3;
+let PV={}; // 저장된 사진 번호 → 그림
+function photoIds(){ return (F.photos||'').split(',').filter(Boolean); }
+function setupPhotos(){
+  F.newPhotos=[]; PV={};
+  $('#fCam').onchange=$('#fAlbum').onchange=e=>{ const fs=Array.from(e.target.files); e.target.value=''; addPhotos(fs); };
+  drawPhotos();
+  if(photoIds().length) loadPhotos();
+}
+async function loadPhotos(){
+  const f=F;
+  try{ const l=await Store.getPhotos(f.id); if(F!==f) return; l.forEach(p=>{ PV[p.id]=p.data; }); photoIds().forEach(id=>{ if(!PV[id]) PV[id]=''; }); }
+  catch(e){ if(F!==f) return; photoIds().forEach(id=>{ PV[id]=''; }); }
+  drawPhotos();
+}
+function drawPhotos(){
+  const b=$('#photos'); if(!b) return;
+  const cell=(k,src)=>'<div class="ph1">'+(src?'<img src="'+src+'" alt="배달 사진" data-act="viewphoto" data-k="'+k+'">':(src===''?'불러오지 못함':'불러오는 중…'))+
+    '<button type="button" class="del" data-act="delphoto" data-k="'+k+'" aria-label="사진 빼기"><span>'+I.x+'</span></button></div>';
+  b.innerHTML=photoIds().map(id=>cell(id,PV[id])).join('')+F.newPhotos.map((d,i)=>cell('new'+i,d)).join('');
+  $('#photoBtns').style.display = photoIds().length+F.newPhotos.length>=MAX_PHOTOS ? 'none' : '';
+}
+async function addPhotos(files){
+  const f=F;
+  for(const file of files){
+    if(photoIds().length+F.newPhotos.length>=MAX_PHOTOS){ toast('사진은 '+MAX_PHOTOS+'장까지 넣을 수 있어요'); break; }
+    try{ const d=await shrinkPhoto(file); if(F!==f) return; F.newPhotos.push(d); drawPhotos(); }
+    catch(e){ alert('이 사진은 열 수 없어요. 다시 찍거나 다른 사진을 골라 주세요.'); }
+  }
+}
+// 전송이 빠르도록 긴 쪽 1280px로 줄이고, 증빙용으로 '등록' 날짜·시간을 오른쪽 아래에 찍음
+function shrinkPhoto(file){
+  return new Promise((ok,no)=>{
+    const url=URL.createObjectURL(file), im=new Image();
+    im.onerror=()=>{ URL.revokeObjectURL(url); no(new Error('image')); };
+    im.onload=()=>{
+      const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)), w=Math.round(im.naturalWidth*k), hh=Math.round(im.naturalHeight*k);
+      const c=document.createElement('canvas'); c.width=w; c.height=hh;
+      const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,hh); x.drawImage(im,0,0,w,hh); URL.revokeObjectURL(url);
+      const t='등록 '+nowStr().slice(0,16), fs=Math.max(14,Math.round(Math.min(w,hh)/26));
+      x.font='700 '+fs+'px sans-serif'; const tw=x.measureText(t).width, p=Math.round(fs*.5);
+      x.fillStyle='rgba(0,0,0,.6)'; x.fillRect(w-tw-p*2,hh-fs-p*2,tw+p*2,fs+p*2);
+      x.fillStyle='#fff'; x.textBaseline='middle'; x.fillText(t,w-tw-p,hh-fs/2-p);
+      ok(c.toDataURL('image/jpeg',.72));
+    };
+    im.src=url;
+  });
+}
+function photoSrc(k){ return k.startsWith('new') ? F.newPhotos[Number(k.slice(3))] : PV[k]; }
+
 async function saveRecord(){
   F.memo=$('#fMemo').value.trim();
   const c=cById(F.clientId);
   if(PAD && PAD.dirty) F.sign=PAD.data();
-  if(F.type!=='배달'){ F.mealType=''; F.ate=''; F.satisfy=''; if(!F.id) F.sign=''; }
+  if(F.type!=='배달'){ F.mealType=''; F.ate=''; F.satisfy=''; F.newPhotos=[]; if(!F.id) F.sign=''; }
   if(F.type==='배달' && F.mode==='대면' && !F.sign && !confirm('이용자 서명 없이 저장할까요?\n(서명이 없으면 제공으로 인정되지 않을 수 있어요)')) return;
   if(!F.id && F.type==='배달' && S.records.some(r=>r.clientId===F.clientId&&r.type==='배달'&&r.date===F.date)
      && !confirm('이 날짜에 이미 배달 기록이 있어요. 하나 더 저장할까요?')) return;
   F.clientName=c?c.name:F.clientName;
   if(!F.staff) F.staff=S.staff;
-  const btn=$('#saveBtn'); btn.disabled=true; btn.textContent='저장 중…';
+  const btn=$('#saveBtn'); btn.disabled=true; btn.textContent=F.newPhotos.length?'사진 올리는 중…':'저장 중…';
   try{
     const saved=await Store.saveRecord(Object.assign({},F));
     up(S.records,saved); closeModal(); render(); toast('저장했어요');
@@ -745,30 +824,46 @@ function openPaper(cid, ym){
   const rows=Math.max(GOAL, dl.length);
   const head='<colgroup><col style="width:12%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col><col style="width:16%"></colgroup>'+
     '<tbody><tr><th>제공횟수<br>(월/일)<br>(배달시간)</th><th>제공<br>형태</th><th colspan="4">서비스 내용 및 식단</th></tr></tbody>';
-  let t='<div class="paper"><h3>식사·영양 관리 서비스 제공기록지 ('+m+'월)</h3>'+
+  let t='<div class="paper"><div class="pg"><h3>식사·영양 관리 서비스 제공기록지 ('+m+'월)</h3>'+
     '<table class="hd"><tr><td>제공기관명: '+ORG+'</td><td>서비스 유형: '+h(c.service||'')+'</td>'+
     '<td style="text-align:right">'+y+'. '+m+'. 1. ~ '+y+'. '+m+'. '+new Date(y,m,0).getDate()+'.</td></tr></table>'+
-    '<table style="margin-top:6px"><tr><th>이용자 성명</th><td>'+h(c.name)+'</td><th>생년월일</th><td>'+h(c.birth||'')+'</td><th>제공인력 성명</th><td>'+h(staff)+'</td></tr></table>'+
-    '<table class="rt">'+head;
+    '<table class="gap"><tr><th>이용자 성명</th><td>'+h(c.name)+'</td><th>생년월일</th><td>'+h(c.birth||'')+'</td><th>제공인력 성명</th><td>'+h(staff)+'</td></tr></table>'+
+    '<table class="rt gap">'+head;
   for(let i=0;i<rows;i++){
-    if(i===4) t+='</table><table class="rt p2">'+head; // 첨부 서식처럼 한 장에 4회차씩
+    if(i&&i%4===0) t+='</table></div><div class="pg"><table class="rt">'+head; // 첨부 서식처럼 한 장에 4회차씩
     t+=roundHTML(i+1, dl[i]);
-  }  t+='</table>';
-  if(others.length){
-    t+='<table style="margin-top:8px"><tr><th colspan="4">'+(c.service==='영양관리'?'영양관리 (대면 월 1회, 비대면 주 1~3회)':'상담·통화 기록')+'</th></tr>'+
-       '<tr><th>날짜</th><th>구분</th><th>내용</th><th>작성자</th></tr>'+
-       others.map(r=>'<tr><td style="text-align:center;white-space:nowrap">'+fmtD(r.date)+' '+h(r.time)+'</td><td style="text-align:center">'+h(r.type)+'<br>'+h(r.mode||'')+'</td><td>'+h(r.memo)+'</td><td style="text-align:center">'+h(r.staff||'')+'</td></tr>').join('')+'</table>';
   }
-  t+='<table class="end" style="margin-top:8px;table-layout:fixed"><tr><th>비 고 (종합의견)</th><th style="width:17%">이용자(서명)</th><th style="width:17%">제공인력(서명)</th></tr>'+
-     '<tr><td style="height:60px"></td><td></td><td></td></tr></table></div>';
+  t+='</table><div class="tail">';
+  if(others.length){
+    t+='<table class="gap"><tr><th colspan="4">'+(c.service==='영양관리'?'영양관리 (대면 월 1회, 비대면 주 1~3회)':'상담·통화 기록')+'</th></tr>'+
+       '<tr><th>날짜</th><th>구분</th><th>내용</th><th>작성자</th></tr>'+
+       others.map(r=>'<tr><td style="text-align:center;white-space:nowrap">'+fmtD(r.date)+' '+h(r.time)+'</td><td style="text-align:center;white-space:nowrap">'+h(r.type)+'<br>'+h(r.mode||'')+'</td><td>'+h(r.memo)+'</td><td style="text-align:center">'+h(r.staff||'')+'</td></tr>').join('')+'</table>';
+  }
+  t+='<table class="end gap"><tr><th>비 고 (종합의견)</th><th style="width:17%">이용자(서명)</th><th style="width:17%">제공인력(서명)</th></tr>'+
+     '<tr><td></td><td></td><td></td></tr></table></div></div></div>';
   openModal(mhead(h(c.name)+' · '+m+'월 제공기록지')+'<div class="mbody">'+
     '<div class="noprint" style="display:flex;gap:10px;margin:14px 0"><button class="btn soft" style="flex:1" data-act="pmon" data-id="'+cid+'" data-ym="'+ym+'" data-d="-1">‹ 이전 달</button>'+
     '<button class="btn soft" style="flex:1" data-act="pmon" data-id="'+cid+'" data-ym="'+ym+'" data-d="1">다음 달 ›</button></div>'+
     '<div class="hint noprint" style="margin:0 2px 8px">표가 넓으면 옆으로 밀어서 보세요</div><div class="paperwrap">'+t+'</div>'+
     '<div class="noprint" style="margin-top:14px"><button class="btn pri block" data-act="print">인쇄 / PDF로 저장</button>'+
     '<div class="hint" style="text-align:center">휴대폰에서는 공유 → 인쇄 메뉴로도 저장할 수 있어요</div></div></div>', 'print');
+  fitPaper();
   const ids=dl.filter(r=>r.sign).map(r=>r.id);
   if(ids.length) Store.getSigns(ids).then(mp=>{ Object.keys(mp).forEach(id=>{ const td=document.getElementById('sg_'+id); if(td) td.innerHTML='<img src="'+mp[id]+'" alt="서명">'; }); });
+}
+// 메모가 길거나 통화 기록이 많아도 한 장(A4)에 들어가도록 장마다 글자 크기를 줄임
+const PAPER_H=256;                       // 한 장에 쓸 높이(mm). A4 안쪽 277mm보다 작게 잡아 프린터마다 다른 여백에도 안전
+const FONT_MAX=12, FONT_MIN=7.5, FONT_OK=9; // px
+function fitPaper(){
+  const maxH=PAPER_H*96/25.4;
+  const fit=pg=>{ let f=FONT_MAX; for(;;f-=.25){ pg.style.fontSize=f+'px'; if(pg.offsetHeight<=maxH||f<=FONT_MIN) return f; } };
+  $$('.paper .pg').forEach(pg=>{
+    const tail=$('.tail',pg);
+    // 글자가 너무 작아지면 통화 기록과 서명란을 다음 장으로 넘김
+    if(fit(pg)<FONT_OK && tail && $('.rt',pg)){
+      const nx=document.createElement('div'); nx.className='pg'; nx.appendChild(tail); pg.after(nx); fit(pg); fit(nx);
+    }
+  });
 }
 function shiftYm(ym,d){ const [y,m]=ym.split('-').map(Number); return ymOf(new Date(y,m-1+d,1)); }
 
@@ -851,6 +946,14 @@ const ACT={
   },
   when:()=>{ const e=$('#whenEdit'); e.style.display = e.style.display==='none'?'grid':'none'; },
   qc:d=>{ const m=$('#fMemo'); m.value = m.value.trim() ? m.value.trim()+', '+d.v : d.v; },
+  shoot:()=>$('#fCam').click(),
+  album:()=>$('#fAlbum').click(),
+  viewphoto:d=>openModal(mhead('배달 사진')+'<img src="'+photoSrc(d.k)+'" alt="배달 사진">','photov'),
+  delphoto:d=>{
+    if(!confirm(d.k.startsWith('new')?'이 사진을 뺄까요?':'이 사진을 뺄까요?\n저장하기를 누르면 삭제돼요.')) return;
+    if(d.k.startsWith('new')) F.newPhotos.splice(Number(d.k.slice(3)),1); else F.photos=photoIds().filter(x=>x!==d.k).join(',');
+    drawPhotos();
+  },
   clrsign:()=>PAD&&PAD.clear(),
   resign:()=>{ F.sign=''; signBox(); },
   saverec:()=>saveRecord(),
